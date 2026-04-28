@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Submission Board</title>
+  <style>
+    :root {
+      --page: #f4f7fb;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #617084;
+      --line: #dbe3ec;
+      --blue: #1d6fd3;
+      --blue-dark: #1558a8;
+      --green: #12805c;
+      --coral: #d8543f;
+      --shadow: 0 18px 45px rgba(22, 32, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(29, 111, 211, 0.16), transparent 32rem),
+        linear-gradient(135deg, #f4f7fb 0%, #eef6f2 46%, #fff7f4 100%);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      color: #ffffff;
+      background: var(--blue);
+      box-shadow: 0 10px 22px rgba(29, 111, 211, 0.25);
+    }
+
+    .brand-mark svg {
+      width: 25px;
+      height: 25px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.6rem, 4vw, 2.35rem);
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(280px, 430px) 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel {
+      padding: 22px;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0;
+    }
+
+    .mini-count {
+      min-width: 34px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      text-align: center;
+      color: var(--blue-dark);
+      background: #e8f1fc;
+      font-weight: 700;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.87rem;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 12px 13px;
+      color: var(--ink);
+      background: #fbfdff;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(29, 111, 211, 0.14);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.primary {
+      color: #ffffff;
+      background: var(--blue);
+    }
+
+    .btn.primary:hover {
+      background: var(--blue-dark);
+    }
+
+    .btn.secondary {
+      color: var(--coral);
+      background: #fff7f5;
+      border-color: #f3c8bf;
+    }
+
+    .btn.secondary:hover {
+      border-color: var(--coral);
+      background: #fff0ec;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.87rem;
+    }
+
+    .list-panel {
+      overflow: hidden;
+    }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 22px 22px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .submission-list {
+      display: grid;
+      gap: 14px;
+      min-height: 374px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 330px;
+      border: 1px dashed #b8c4d2;
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      background: #ffffff;
+    }
+
+    .empty-state svg {
+      width: 58px;
+      height: 58px;
+      margin-bottom: 14px;
+      color: #8aa0b7;
+    }
+
+    .empty-state p {
+      max-width: 310px;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .entry {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--blue);
+      border-radius: 8px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .entry-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .entry-title {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0;
+    }
+
+    .entry-time {
+      flex: 0 0 auto;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .entry-details {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      color: #324258;
+      line-height: 1.5;
+    }
+
+    .entry-details div {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 10px;
+    }
+
+    .entry-details dt {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .entry-details dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .entry-message {
+      margin-top: 13px;
+      padding: 12px;
+      border-radius: 7px;
+      color: #243244;
+      background: #f4f7fb;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .status-pill {
+        align-self: flex-start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1120px);
+        padding: 18px 0;
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions,
+      .list-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .entry-head {
+        flex-direction: column;
+      }
+
+      .entry-details div {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Form Submission Board</h1>
+          <p class="subtitle">Submitted form data is saved by a tiny backend and shown on the page.</p>
+        </div>
+      </div>
+      <div class="status-pill" aria-label="Tiny backend with text file storage">
+        <span class="dot" aria-hidden="true"></span>
+        Text file backend
+      </div>
+    </header>
+
+    <section class="workspace" aria-label="Form submission workspace">
+      <form class="panel form-panel" id="submissionForm">
+        <div class="panel-heading">
+          <h2>New Submission</h2>
+          <span class="mini-count" id="formCount">0</span>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="fullName">Full Name</label>
+            <input id="fullName" name="fullName" type="text" placeholder="Asha Patel" required>
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="asha@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="topic">Topic</label>
+            <select id="topic" name="topic" required>
+              <option value="">Select topic</option>
+              <option>Project Idea</option>
+              <option>Feedback</option>
+              <option>Question</option>
+              <option>Request</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority" required>
+              <option value="">Select priority</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Write the submitted text here..." required></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <p class="hint">Entries are saved into submissions.txt.</p>
+          <div class="button-row">
+            <button class="btn secondary" type="button" id="clearBtn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Clear
+            </button>
+            <button class="btn primary" type="submit">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Submit
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <section class="panel list-panel" aria-live="polite">
+        <div class="list-header">
+          <div>
+            <h2>Submitted Texts</h2>
+            <p class="subtitle">Newest submission appears first.</p>
+          </div>
+          <span class="live-badge">
+            <span class="dot" aria-hidden="true"></span>
+            Live Preview
+          </span>
+        </div>
+
+        <div class="submission-list" id="submissionList">
+          <div class="empty-state" id="emptyState">
+            <div>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 5h16v14H4V5Z" stroke="currentColor" stroke-width="2"/>
+                <path d="M7 9h10M7 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <p>No submissions yet. Add one from the form and it will show here as text.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const form = document.querySelector("#submissionForm");
+    const list = document.querySelector("#submissionList");
+    const count = document.querySelector("#formCount");
+    const clearBtn = document.querySelector("#clearBtn");
+    const apiBase = window.location.protocol === "file:" ? "http://localhost:3000" : "";
+    let submissions = [];
+
+    function updateCount() {
+      count.textContent = submissions.length;
+    }
+
+    function createDetail(label, value) {
+      const row = document.createElement("div");
+      const term = document.createElement("dt");
+      const description = document.createElement("dd");
+
+      term.textContent = label;
+      description.textContent = value;
+      row.append(term, description);
+      return row;
+    }
+
+    function apiPath(path) {
+      return `${apiBase}${path}`;
+    }
+
+    function formatTime(submission) {
+      if (!submission.createdAt) {
+        return submission.time || "Just now";
+      }
+
+      return new Date(submission.createdAt).toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderSubmissions() {
+      list.innerHTML = "";
+      updateCount();
+
+      if (submissions.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+          <div>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 5h16v14H4V5Z" stroke="currentColor" stroke-width="2"></path>
+              <path d="M7 9h10M7 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+            <p>No submissions yet. Add one from the form and it will show here as text.</p>
+          </div>
+        `;
+        list.appendChild(empty);
+        return;
+      }
+
+      submissions.forEach((submission) => {
+        const article = document.createElement("article");
+        const header = document.createElement("div");
+        const title = document.createElement("h3");
+        const time = document.createElement("span");
+        const details = document.createElement("dl");
+        const message = document.createElement("p");
+
+        article.className = "entry";
+        header.className = "entry-head";
+        title.className = "entry-title";
+        time.className = "entry-time";
+        details.className = "entry-details";
+        message.className = "entry-message";
+
+        title.textContent = submission.fullName;
+        time.textContent = formatTime(submission);
+        message.textContent = submission.message;
+
+        details.append(
+          createDetail("Email", submission.email),
+          createDetail("Topic", submission.topic),
+          createDetail("Priority", submission.priority)
+        );
+
+        header.append(title, time);
+        article.append(header, details, message);
+        list.appendChild(article);
+      });
+    }
+
+    async function loadSubmissions() {
+      try {
+        const response = await fetch(apiPath("/api/submissions"));
+
+        if (!response.ok) {
+          throw new Error("Could not load saved submissions.");
+        }
+
+        submissions = await response.json();
+      } catch (error) {
+        console.error(error);
+        submissions = [];
+      }
+
+      renderSubmissions();
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+
+      const formData = new FormData(form);
+      const submission = {
+        fullName: formData.get("fullName").trim(),
+        email: formData.get("email").trim(),
+        topic: formData.get("topic"),
+        priority: formData.get("priority"),
+        message: formData.get("message").trim()
+      };
+
+      try {
+        const response = await fetch(apiPath("/api/submissions"), {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(submission)
+        });
+
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+
+        const savedSubmission = await response.json();
+        submissions.unshift(savedSubmission);
+        renderSubmissions();
+        form.reset();
+        document.querySelector("#fullName").focus();
+      } catch (error) {
+        console.error(error);
+        alert("Could not save the submission. Start the backend with: node server.js");
+      }
+    });
+
+    clearBtn.addEventListener("click", async function () {
+      try {
+        const response = await fetch(apiPath("/api/submissions"), {
+          method: "DELETE"
+        });
+
+        if (!response.ok) {
+          throw new Error("Could not clear saved submissions.");
+        }
+
+        submissions = [];
+        renderSubmissions();
+      } catch (error) {
+        console.error(error);
+        alert("Could not clear the text file. Make sure the backend is running.");
+      }
+    });
+
+    loadSubmissions();
+  </script>
+</body>
+</html>
